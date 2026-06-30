@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  cypy-web:
+    build: .
+    container_name: cypy-web
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist uploads, outputs, cache, and config
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+      - ./cypy_cache:/app/cypy_cache
+      - ./.env:/app/.env:ro
+    restart: unless-stopped
+    env_file:
+      - .env

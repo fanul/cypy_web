@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYPY Web - Manga Translator</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #242836;
+  --border: #2e3348;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #6c8cff;
+  --accent-hover: #8aa4ff;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+  --radius: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+.container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+/* Header */
+header {
+  text-align: center;
+  padding: 30px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 30px;
+}
+header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+header p { color: var(--text-dim); margin-top: 6px; font-size: 0.95rem; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  padding: 4px;
+  border-radius: var(--radius);
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.tab-btn.active { background: var(--accent); color: #fff; }
+.tab-btn:hover:not(.active) { color: var(--text); background: var(--surface2); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  font-size: 1.15rem;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Upload Zone */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--accent);
+  background: rgba(108,140,255,0.05);
+}
+.upload-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload-icon { font-size: 3rem; margin-bottom: 12px; }
+.upload-text { color: var(--text-dim); font-size: 0.95rem; }
+.upload-text strong { color: var(--accent); }
+.file-info {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--surface2);
+  border-radius: 8px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+}
+.file-info.visible { display: flex; }
+.file-info .name { flex: 1; font-weight: 500; }
+.file-info .size { color: var(--text-dim); font-size: 0.85rem; }
+.file-info .remove {
+  background: none;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 4px 8px;
+}
+
+/* Form Controls */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--accent);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-danger {
+  background: rgba(248,113,113,0.15);
+  color: var(--danger);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+.btn-danger:hover { background: rgba(248,113,113,0.25); }
+.btn-sm { padding: 6px 14px; font-size: 0.85rem; }
+
+/* Progress */
+.progress-bar-container {
+  background: var(--surface2);
+  border-radius: 8px;
+  height: 8px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.progress-bar {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.5s ease, background 0.3s;
+  width: 0%;
+}
+.progress-bar.running { background: linear-gradient(90deg, var(--accent), #a78bfa); }
+.progress-bar.completed { background: var(--success); }
+.progress-bar.failed { background: var(--danger); }
+
+/* Job List */
+.job-list { display: flex; flex-direction: column; gap: 12px; }
+.job-item {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+.job-item .job-name {
+  font-weight: 600;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.job-item .job-meta {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+.job-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.status-queued { background: rgba(96,165,250,0.15); color: var(--info); }
+.status-running { background: rgba(108,140,255,0.15); color: var(--accent); }
+.status-completed { background: rgba(52,211,153,0.15); color: var(--success); }
+.status-failed { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+.job-actions { display: flex; gap: 8px; align-items: center; }
+.download-link {
+  color: var(--success);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.download-link:hover { text-decoration: underline; }
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+}
+.stat-card .stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+.stat-card .stat-label {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+.stat-queued .stat-value { color: var(--info); }
+.stat-running .stat-value { color: var(--accent); }
+.stat-completed .stat-value { color: var(--success); }
+.stat-failed .stat-value { color: var(--danger); }
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  animation: slideIn 0.3s ease;
+  max-width: 360px;
+}
+.toast-success { background: rgba(52,211,153,0.9); color: #000; }
+.toast-error { background: rgba(248,113,113,0.9); color: #000; }
+.toast-info { background: rgba(96,165,250,0.9); color: #000; }
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .form-row { grid-template-columns: 1fr; }
+  .job-item { grid-template-columns: 1fr; }
+  .job-actions { justify-content: flex-end; }
+  header h1 { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>&#128214; CYPY Web</h1>
+    <p>Manga Translator &mdash; Upload, Translate, Download</p>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card stat-queued">
+      <div class="stat-value" id="stat-queued">0</div>
+      <div class="stat-label">Queued</div>
+    </div>
+    <div class="stat-card stat-running">
+      <div class="stat-value" id="stat-running">0</div>
+      <div class="stat-label">Running</div>
+    </div>
+    <div class="stat-card stat-completed">
+      <div class="stat-value" id="stat-completed">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card stat-failed">
+      <div class="stat-value" id="stat-failed">0</div>
+      <div class="stat-label">Failed</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('upload')">&#128203; Upload</button>
+    <button class="tab-btn" onclick="switchTab('jobs')">&#128200; Jobs</button>
+    <button class="tab-btn" onclick="switchTab('settings')">&#9881; Settings</button>
+  </div>
+
+  <!-- Upload Tab -->
+  <div id="tab-upload" class="tab-content active">
+    <div class="card">
+      <h2>&#128193; Upload Manga File</h2>
+      <div class="upload-zone" id="drop-zone">
+        <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.webp">
+        <div class="upload-icon">&#128230;</div>
+        <div class="upload-text">
+          Drop files here or <strong>click to browse</strong><br>
+          <small>Supports PDF, PNG, JPG, WEBP</small>
+        </div>
+      </div>
+      <div class="file-info" id="file-info">
+        <span class="name" id="file-name"></span>
+        <span class="size" id="file-size"></span>
+        <button class="remove" onclick="clearFile()">&times;</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>&#128172; Translation Settings</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Target Language</label>
+          <select id="target-language">
+            <option value="Indonesian">Indonesian</option>
+            <option value="English">English</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Mandarin">Mandarin</option>
+            <option value="Spanish">Spanish</option>
+            <option value="Portuguese">Portuguese</option>
+            <option value="Javanese">Javanese</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>&nbsp;</label>
+          <button class="btn btn-primary" id="translate-btn" disabled onclick="startTranslation()">
+            &#9654; Start Translation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jobs Tab -->
+  <div id="tab-jobs" class="tab-content">
+    <div class="card">
+      <h2>&#128200; Translation Jobs</h2>
+      <div class="job-list" id="job-list">
+        <p style="color:var(--text-dim);text-align:center;padding:24px;">No jobs yet. Upload a file to get started.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Tab -->
+  <div id="tab-settings" class="tab-content">
+    <div class="card">
+      <h2>&#128275; LLM Provider Settings</h2>
+      <div class="form-group">
+        <label>LLM Provider</label>
+        <select id="setting-provider">
+          <option value="gemini">Gemini</option>
+          <option value="openai">OpenAI</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Gemini API Key</label>
+          <input type="password" id="setting-gemini-key" placeholder="Enter Gemini API key">
+        </div>
+        <div class="form-group">
+          <label>Gemini Model</label>
+          <input type="text" id="setting-gemini-model" placeholder="gemini-2.5-flash-lite">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>OpenAI API Key</label>
+          <input type="password" id="setting-openai-key" placeholder="Enter OpenAI API key">
+        </div>
+        <div class="form-group">
+          <label>OpenAI Model</label>
+          <input type="text" id="setting-openai-model" placeholder="gpt-4o">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>OpenRouter API Key</label>
+          <input type="password" id="setting-openrouter-key" placeholder="Enter OpenRouter API key">
+        </div>
+        <div class="form-group">
+          <label>OpenRouter Model</label>
+          <input type="text" id="setting-openrouter-model" placeholder="anthropic/claude-3.5-sonnet">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">&#128190; Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+const API = '';
+let selectedFile = null;
+let selectedJobId = null;
+let pollInterval = null;
+
+// ── Tab Switching ──
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'jobs') loadJobs();
+}
+
+// ── Toast Notifications ──
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// ── File Upload ──
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+function handleFile(file) {
+  selectedFile = file;
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-size').textContent = formatSize(file.size);
+  document.getElementById('file-info').classList.add('visible');
+  document.getElementById('translate-btn').disabled = false;
+  showToast(`File "${file.name}" selected`, 'success');
+}
+
+function clearFile() {
+  selectedFile = null;
+  document.getElementById('file-info').classList.remove('visible');
+  document.getElementById('translate-btn').disabled = true;
+  fileInput.value = '';
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// ── Upload & Translate ──
+async function startTranslation() {
+  if (!selectedFile) return;
+  const btn = document.getElementById('translate-btn');
+  btn.disabled = true;
+  btn.innerHTML = '&#8987; Uploading...';
+
+  const formData = new FormData();
+  formData.append('file', selectedFile);
+
+  try {
+    const res = await fetch(API + '/api/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Upload failed');
+
+    selectedJobId = data.job_id;
+    showToast(`Uploaded: ${data.file_name}`, 'success');
+    btn.innerHTML = '&#9654; Translating...';
+
+    // Start translation
+    const lang = document.getElementById('target-language').value;
+    const res2 = await fetch(`${API}/api/translate?job_id=${data.job_id}&target_language=${encodeURIComponent(lang)}`, { method: 'POST' });
+    const data2 = await res2.json();
+    if (!res2.ok) throw new Error(data2.detail || 'Translation failed');
+
+    showToast('Translation started!', 'info');
+    btn.innerHTML = '&#9724; Processing...';
+
+    // Switch to jobs tab and poll
+    switchTab('jobs');
+    document.querySelectorAll('.tab-btn')[1].click();
+    startPolling(data.job_id);
+
+  } catch (err) {
+    showToast(err.message, 'error');
+    btn.disabled = false;
+    btn.innerHTML = '&#9654; Start Translation';
+  }
+}
+
+// ── Polling ──
+function startPolling(jobId) {
+  if (pollInterval) clearInterval(pollInterval);
+  pollInterval = setInterval(async () => {
+    try {
+      const res = await fetch(API + '/api/job/' + jobId);
+      const job = await res.json();
+      updateJobItem(job);
+      updateStats();
+
+      if (job.status === 'completed' || job.status === 'failed') {
+        clearInterval(pollInterval);
+        pollInterval = null;
+        if (job.status === 'completed') {
+          showToast('Translation complete!', 'success');
+          document.getElementById('translate-btn').innerHTML = '&#9654; Start Translation';
+          document.getElementById('translate-btn').disabled = false;
+        } else {
+          showToast('Translation failed: ' + job.error, 'error');
+          document.getElementById('translate-btn').innerHTML = '&#9654; Start Translation';
+          document.getElementById('translate-btn').disabled = false;
+        }
+      }
+    } catch (e) { /* silent */ }
+  }, 2000);
+}
+
+// ── Load Jobs ──
+async function loadJobs() {
+  try {
+    const res = await fetch(API + '/api/jobs');
+    const jobs = await res.json();
+    renderJobs(jobs);
+    updateStats();
+  } catch (e) { /* silent */ }
+}
+
+function renderJobs(jobs) {
+  const list = document.getElementById('job-list');
+  if (!jobs.length) {
+    list.innerHTML = '<p style="color:var(--text-dim);text-align:center;padding:24px;">No jobs yet.</p>';
+    return;
+  }
+
+  list.innerHTML = jobs.map(job => {
+    const pct = Math.round(job.progress * 100);
+    const statusClass = `status-${job.status}`;
+    const statusLabel = job.status.charAt(0).toUpperCase() + job.status.slice(1);
+    const timeStr = job.created_at ? new Date(job.created_at * 1000).toLocaleTimeString() : '';
+
+    let actions = '';
+    if (job.status === 'completed' && job.output_path) {
+      actions = `<a href="/api/output/${job.job_id}" class="download-link" download>&#11015; Download</a>`;
+    }
+    if (job.status === 'failed') {
+      actions = `<span style="color:var(--danger);font-size:0.8rem;">${job.error ? job.error.substring(0,60) : 'Unknown error'}</span>`;
+    }
+
+    return `
+      <div class="job-item" id="job-${job.job_id}">
+        <div>
+          <div class="job-name">${job.file_name}</div>
+          <div class="job-meta">
+            <span class="job-status ${statusClass}">${statusLabel}</span>
+            ${timeStr ? ' &middot; ' + timeStr : ''}
+            ${job.pages_processed > 0 ? ' &middot; Page ' + job.pages_processed + '/' + job.total_pages : ''}
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar ${job.status}" style="width:${pct}%"></div>
+          </div>
+        </div>
+        <div class="job-actions">
+          ${actions}
+          <button class="btn btn-danger btn-sm" onclick="deleteJob('${job.job_id}')">&times;</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateJobItem(job) {
+  const el = document.getElementById('job-' + job.job_id);
+  if (!el) return;
+  const bar = el.querySelector('.progress-bar');
+  const pct = Math.round(job.progress * 100);
+  bar.style.width = pct + '%';
+  bar.className = 'progress-bar ' + job.status;
+
+  const statusEl = el.querySelector('.job-status');
+  statusEl.className = 'job-status status-' + job.status;
+  statusEl.textContent = job.status.charAt(0).toUpperCase() + job.status.slice(1);
+
+  const meta = el.querySelector('.job-meta');
+  if (job.pages_processed > 0) {
+    meta.innerHTML = `${meta.querySelector('.job-status').outerHTML} &middot; Page ${job.pages_processed}/${job.total_pages}`;
+  }
+}
+
+function updateStats() {
+  fetch(API + '/api/jobs').then(r => r.json()).then(jobs => {
+    const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
+    jobs.forEach(j => { if (counts.hasOwnProperty(j.status)) counts[j.status]++; });
+    document.getElementById('stat-queued').textContent = counts.queued;
+    document.getElementById('stat-running').textContent = counts.running;
+    document.getElementById('stat-completed').textContent = counts.completed;
+    document.getElementById('stat-failed').textContent = counts.failed;
+  }).catch(() => {});
+}
+
+// ── Delete Job ──
+async function deleteJob(jobId) {
+  if (!confirm('Delete this job?')) return;
+  try {
+    await fetch(API + '/api/job/' + jobId, { method: 'DELETE' });
+    loadJobs();
+    showToast('Job deleted', 'info');
+  } catch (e) { showToast('Failed to delete', 'error'); }
+}
+
+// ── Settings ──
+async function loadSettings() {
+  try {
+    const res = await fetch(API + '/api/settings');
+    const s = await res.json();
+    document.getElementById('setting-provider').value = s.llm_provider || 'gemini';
+    document.getElementById('setting-gemini-key').placeholder = s.gemini_api_key ? '(set)' : 'Enter Gemini API key';
+    document.getElementById('setting-gemini-model').value = s.gemini_model || '';
+    document.getElementById('setting-openai-key').placeholder = s.openai_api_key ? '(set)' : 'Enter OpenAI API key';
+    document.getElementById('setting-openai-model').value = s.openai_model || '';
+    document.getElementById('setting-openrouter-key').placeholder = s.openrouter_api_key ? '(set)' : 'Enter OpenRouter API key';
+    document.getElementById('setting-openrouter-model').value = s.openrouter_model || '';
+  } catch (e) { /* silent */ }
+}
+
+async function saveSettings() {
+  const provider = document.getElementById('setting-provider').value;
+  const payload = { llm_provider: provider };
+
+  if (provider === 'gemini') {
+    payload.gemini_model = document.getElementById('setting-gemini-model').value;
+    const keyVal = document.getElementById('setting-gemini-key').value.trim();
+    if (keyVal) payload.gemini_api_key = keyVal;
+  } else if (provider === 'openai') {
+    payload.openai_model = document.getElementById('setting-openai-model').value;
+    const keyVal = document.getElementById('setting-openai-key').value.trim();
+    if (keyVal) payload.openai_api_key = keyVal;
+  } else if (provider === 'openrouter') {
+    payload.openrouter_model = document.getElementById('setting-openrouter-model').value;
+    const keyVal = document.getElementById('setting-openrouter-key').value.trim();
+    if (keyVal) payload.openrouter_api_key = keyVal;
+  }
+
+  try {
+    const res = await fetch(API + '/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('Failed to save');
+    showToast('Settings saved!', 'success');
+  } catch (e) {
+    showToast('Failed to save settings', 'error');
+  }
+}
+
+// ── Init ──
+loadJobs();
+loadSettings();
+setInterval(updateStats, 10000);
+</script>
+</body>
+</html>

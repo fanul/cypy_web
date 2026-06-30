@@ -1,0 +1,7 @@
+.venv/
+cypy_cache/
+uploads/
+outputs/
+*.egg-info/
+__pycache__/
+.env

@@ -1,0 +1,36 @@
+# cypy-web: Web UI + API wrapper for indravoyager/cypy
+# Preserves original cypy code, adds FastAPI web interface & progress monitoring
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cypy-web"
+version = "0.2504"
+description = "CYPY Web UI - Manga Translator with web interface and progress monitoring"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "python-multipart>=0.0.6",
+    "aiofiles>=23.0",
+    "opencv-python",
+    "PyMuPDF",
+    "numpy",
+    "Pillow",
+    "ultralytics",
+    "google-genai",
+    "python-dotenv",
+    "requests",
+]
+
+[tool.setuptools.packages.find]
+include = ["cypy_web*"]
+
+[project.scripts]
+cypy-web = "cypy_web.api:main"
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
